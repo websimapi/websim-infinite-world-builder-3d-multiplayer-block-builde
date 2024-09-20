@@ -1,0 +1,696 @@
+<html><head><base href="https://websim.ai/infinitworldbuilder3d/" /><title>Infinite World Builder 3D: Multiplayer Block Builder</title><style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background-color: #282c34;
+    color: white;
+  }
+  #gameContainer {
+    display: none;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+  }
+  #hud, #blockPalette, #instructions, #crosshair {
+    display: none;
+  }
+  #hud {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    color: white;
+    font-size: 14px;
+    text-shadow: 1px 1px 2px black;
+  }
+  #blockPalette {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+  }
+  .block {
+    width: 40px;
+    height: 40px;
+    border: 2px solid white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+    text-shadow: 1px 1px 2px black;
+  }
+  .block.selected {
+    border-color: yellow;
+  }
+  #instructions {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: white;
+    font-size: 18px;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 20px;
+    border-radius: 10px;
+  }
+  #crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 20px;
+    color: white;
+    font-size: 20px;
+    text-align: center;
+    line-height: 20px;
+  }
+  #roomForm {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #roomInput {
+    font-size: 24px;
+    margin-bottom: 20px;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+  }
+  #joinButton {
+    font-size: 24px;
+    padding: 10px 20px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    background-color: #4CAF50;
+    color: white;
+    text-shadow: 1px 1px 2px black;
+  }
+  #chat {
+    display: none;
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    width: 300px;
+    max-height: 200px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    border-radius: 5px;
+    padding: 10px;
+  }
+  #chatMessages {
+    list-style: none;
+    padding: 0;
+    margin: 0.
+  }
+  #chatInputContainer {
+    display: flex;
+    margin-top: 10px;
+  }
+  #chatInput {
+    flex: 1;
+    padding: 5px;
+    border: none;
+    border-radius: 5px;
+  }
+  #sendButton {
+    padding: 5px 10px;
+    margin-left: 5px;
+    border: none;
+    border-radius: 5px;
+    background-color: #4CAF50;
+    color: white;
+    cursor: pointer;
+  }
+  .touch-controls {
+    position: absolute;
+    bottom: 50px;
+    left: 50px;
+    display: flex;
+    flex-direction: column;
+  }
+  .touch-controls .button {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.5);
+    margin: 5px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+    text-shadow: 1px 1px 2px black;
+  }
+  .arrows {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .arrows .buttons {
+    display: flex;
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+</head><body>
+<div id="roomForm">
+  <input type="text" id="roomInput" placeholder="Public World" value="Public World">
+  <button id="joinButton">Join Room</button>
+</div>
+<div id="gameContainer"></div>
+<div id="hud">
+  <div>Players: <span id="playerCount">1</span></div>
+  <div>Chunks: <span id="chunkCount">0</span></div>
+</div>
+<div id="blockPalette">
+  <div class="block selected" style="background-color: #4CAF50;" data-color="#4CAF50">1</div>
+  <div class="block" style="background-color: #2196F3;" data-color="#2196F3">2</div>
+  <div class="block" style="background-color: #FFC107;" data-color="#FFC107">3</div>
+  <div class="block" style="background-color: #E91E63;" data-color="#E91E63">4</div>
+  <div class="block" style="background-color: #9C27B0;" data-color="#9C27B0">5</div>
+  <div class="block" style="background-color: #FF5722;" data-color="#FF5722">6</div>
+  <div class="block" style="background-color: #03A9F4;" data-color="#03A9F4">7</div>
+  <div class="block" style="background-color: #8BC34A;" data-color="#8BC34A">8</div>
+  <div class="block" style="background-color: #FFEB3B;" data-color="#FFEB3B">9</div>
+  <div class="block" style="background-color: #795548;" data-color="#795548">0</div>
+</div>
+<div id="instructions">
+  Tap the buttons to move<br>
+  Drag to look around<br>
+  Tap to start building<br>
+</div>
+<div id="crosshair">+</div>
+<div class="touch-controls" id="moveControls">
+  <div class="arrows">
+    <div class="button" id="moveUpButton">⬆</div>
+    <div class="buttons">
+      <div class="button" id="moveLeftButton">⬅</div>
+      <div class="button" id="moveRightButton">➡</div>
+    </div>
+    <div class="button" id="moveDownButton">⬇</div>
+  </div>
+  <div class="arrows">
+    <div class="button" id="flyUpButton">⬆</div>
+    <div class="button" id="flyDownButton">⬇</div>
+  </div>
+</div>
+<div id="chat">
+  <ul id="chatMessages"></ul>
+  <div id="chatInputContainer">
+    <input type="text" id="chatInput" placeholder="Type a message...">
+    <button id="sendButton">Send</button>
+  </div>
+</div>
+
+<script>
+const peers = [
+  'https://gun-manhattan.herokuapp.com/gun',
+  'https://gun-us.herokuapp.com/gun',
+  'https://gun-eu.herokuapp.com/gun'
+];
+const gun = Gun(peers);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.getElementById('gameContainer').appendChild(renderer.domElement);
+
+const CHUNK_SIZE = 16;
+const chunks = new Map();
+
+const players = new THREE.Group();
+scene.add(players);
+
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+
+let selectedColor = '#4CAF50';
+let roomName = '';
+let playerId = '';
+
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+scene.add(ambientLight);
+
+const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
+directionalLight.position.set(0, 1, 0);
+scene.add(directionalLight);
+
+class Chunk {
+  constructor(x, z) {
+    this.x = x;
+    this.z = z;
+    this.blocks = new Array(CHUNK_SIZE * CHUNK_SIZE * CHUNK_SIZE).fill(0);
+    this.meshes = new Map();
+    this.needsUpdate = false;
+  }
+
+  setBlock(x, y, z, value) {
+    const index = y * CHUNK_SIZE * CHUNK_SIZE + z * CHUNK_SIZE + x;
+    this.blocks[index] = value;
+    this.needsUpdate = true;
+  }
+
+  getBlock(x, y, z) {
+    const index = y * CHUNK_SIZE * CHUNK_SIZE + z * CHUNK_SIZE + x;
+    return this.blocks[index];
+  }
+
+  updateMesh() {
+    const blockTypes = new Set(this.blocks.filter(b => b !== 0));
+    
+    for (const blockType of blockTypes) {
+      if (!this.meshes.has(blockType)) {
+        const geometry = new THREE.InstancedBufferGeometry();
+        geometry.copy(new THREE.BoxBufferGeometry(1, 1, 1));
+
+        const material = new THREE.MeshLambertMaterial({ color: new THREE.Color(blockType) });
+        const mesh = new THREE.InstancedMesh(geometry, material, CHUNK_SIZE * CHUNK_SIZE * CHUNK_SIZE);
+        mesh.count = 0;
+        mesh.position.set(this.x * CHUNK_SIZE, 0, this.z * CHUNK_SIZE);
+
+        this.meshes.set(blockType, mesh);
+        scene.add(mesh);
+      }
+    }
+
+    for (const [blockType, mesh] of this.meshes.entries()) {
+      mesh.count = 0;
+    }
+
+    const matrix = new THREE.Matrix4();
+    for (let y = 0; y < CHUNK_SIZE; y++) {
+      for (let z = 0; z < CHUNK_SIZE; z++) {
+        for (let x = 0; x < CHUNK_SIZE; x++) {
+          const blockType = this.getBlock(x, y, z);
+          if (blockType !== 0) {
+            const mesh = this.meshes.get(blockType);
+            matrix.setPosition(x, y, z);
+            mesh.setMatrixAt(mesh.count++, matrix);
+          }
+        }
+      }
+    }
+
+    for (const mesh of this.meshes.values()) {
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+
+    this.needsUpdate = false;
+  }
+}
+
+function getChunkForBlock(x, y, z) {
+  const chunkX = Math.floor(x / CHUNK_SIZE);
+  const chunkZ = Math.floor(z / CHUNK_SIZE);
+  const key = `${chunkX},${chunkZ}`;
+  
+  if (!chunks.has(key)) {
+    chunks.set(key, new Chunk(chunkX, chunkZ));
+  }
+  
+  return chunks.get(key);
+}
+
+function setBlock(x, y, z, value) {
+  const chunk = getChunkForBlock(x, y, z);
+  const localX = ((x % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
+  const localY = ((y % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
+  const localZ = ((z % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
+  chunk.setBlock(localX, localY, localZ, value);
+}
+
+function getBlock(x, y, z) {
+  const chunk = getChunkForBlock(x, y, z);
+  const localX = ((x % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
+  const localY = ((y % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
+  const localZ = ((z % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
+  return chunk.getBlock(localX, localY, localZ);
+}
+
+function updateChunks() {
+  for (const chunk of chunks.values()) {
+    if (chunk.needsUpdate) {
+      chunk.updateMesh();
+    }
+  }
+  document.getElementById('chunkCount').textContent = chunks.size;
+}
+
+function joinRoom() {
+  roomName = document.getElementById('roomInput').value.trim();
+
+  if (roomName) {
+    document.getElementById('roomForm').style.display = 'none';
+    document.getElementById('gameContainer').style.display = 'block';
+
+    document.getElementById('hud').style.display = 'block';
+    document.getElementById('blockPalette').style.display = 'flex';
+    document.getElementById('instructions').style.display = 'block';
+    document.getElementById('crosshair').style.display = 'block';
+    document.getElementById('chat').style.display = 'block';
+
+    gun.get(`${roomName}/blocks`).map().on(function(data) {
+      if (data) {
+        const { x, y, z, color } = data;
+        setBlock(x, y, z, color);
+      }
+    });
+
+    gun.get(`${roomName}/players`).map().on(function(data, key) {
+      if (data) {
+        let playerCount = Object.keys(players.children).length + 1;
+        document.getElementById('playerCount').textContent = playerCount;
+        if (key !== playerId) {
+          updatePlayer(key, data);
+        }
+      } else {
+        removePlayer(key);
+      }
+    });
+
+    playerId = Math.random().toString(36).substr(2, 9);
+    gun.get(`${roomName}/players`).get(playerId).put({
+      x: 0,
+      y: 2,
+      z: 0,
+      rotationY: 0
+    });
+
+    window.addEventListener('beforeunload', () => {
+      gun.get(`${roomName}/players`).get(playerId).put(null);
+    });
+
+    gun.get(`${roomName}/chat`).map().on(function(data) {
+      if (data) {
+        const chatMessages = document.getElementById('chatMessages');
+        const message = document.createElement('li');
+        message.textContent = data;
+        chatMessages.appendChild(message);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+    });
+  }
+}
+
+document.getElementById('sendButton').addEventListener('click', sendMessage);
+
+function sendMessage() {
+  const chatInput = document.getElementById('chatInput');
+  const message = chatInput.value.trim();
+  if (message) {
+    gun.get(`${roomName}/chat`).set(message);
+    chatInput.value = '';
+  }
+}
+
+document.addEventListener('mousedown', onMouseDown, false);
+
+function onMouseDown(event) {
+  if (!isPointerLocked) return;
+
+  if (event.button === 0) {
+    destroyBlock();
+  } else if (event.button === 2) {
+    placeBlockRaycast();
+  }
+}
+
+function destroyBlock() {
+  raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+  const intersects = raycaster.intersectObjects(scene.children, true);
+
+  if (intersects.length > 0 && intersects[0].distance <= 10) {
+    const intersect = intersects[0];
+    const position = intersect.point.add(intersect.face.normal.multiplyScalar(-0.5)).round();
+    const block = getBlock(position.x, position.y, position.z);
+    if (block !== 0) {
+      gun.get(`${roomName}/blocks`).set({
+        x: position.x,
+        y: position.y,
+        z: position.z,
+        color: 0 // Set color to 0 to indicate block destruction
+      });
+    }
+  }
+}
+
+function placeBlockRaycast() {
+  raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+  const intersects = raycaster.intersectObjects(scene.children, true);
+
+  if (intersects.length > 0 && intersects[0].distance <= 10) {
+    const intersect = intersects[0];
+    const normal = intersect.face.normal;
+    const position = new THREE.Vector3()
+      .addVectors(intersect.point, normal.multiplyScalar(0.5))
+      .round(); // Change from floor() to round() for better snapping
+    placeBlock(position.x, position.y, position.z);
+  } else {
+    const direction = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+    const rayEnd = new THREE.Vector3().addVectors(camera.position, direction.multiplyScalar(10));
+    const position = rayEnd.round(); // Change from floor() to round() for better snapping
+    placeBlock(position.x, position.y, position.z);
+  }
+}
+
+function placeBlock(x, y, z) {
+  gun.get(`${roomName}/blocks`).set({
+    x: x,
+    y: y,
+    z: z,
+    color: selectedColor
+  });
+}
+
+document.querySelectorAll('#blockPalette .block').forEach(block => {
+  block.addEventListener('click', () => {
+    selectColor(block.dataset.color);
+  });
+});
+
+function selectColor(color) {
+  selectedColor = color;
+  document.querySelector('.block.selected').classList.remove('selected');
+  document.querySelector(`.block[data-color="${color}"]`).classList.add('selected');
+}
+
+document.addEventListener('keydown', (event) => {
+  const indexKeyMap = {
+    '1': 0, '2': 1, '3': 2, '4': 3,
+    '5': 4, '6': 5, '7': 6, '8': 7,
+    '9': 8, '0': 9
+  };
+  if (indexKeyMap.hasOwnProperty(event.key)) {const colors = ['#4CAF50', '#2196F3', '#FFC107', '#E91E63', '#9C27B0', '#FF5722', '#03A9F4', '#8BC34A', '#FFEB3B', '#795548'];
+    selectColor(colors[indexKeyMap[event.key]]);
+  }
+});
+
+function updatePlayer(id, data) {
+  let player = players.getObjectByName(id);
+  if (!player) {
+    player = createPlayerBody();
+    player.name = id;
+    players.add(player);
+  }
+  player.position.set(data.x, data.y, data.z);
+  player.rotation.y = data.rotationY;
+}
+
+function removePlayer(id) {
+  const player = players.getObjectByName(id);
+  if (player) {
+    players.remove(player);
+    document.getElementById('playerCount').textContent = players.children.length;
+  }
+}
+
+function createPlayerBody() {
+  const bodyGeometry = new THREE.BoxGeometry(0.6, 1.8, 0.6);
+  const bodyMaterial = new THREE.MeshLambertMaterial({ color: 0x00ff00 });
+  const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+  body.position.y = 0.9;
+
+  const headGeometry = new THREE.BoxGeometry(0.8, 0.8, 0.8);
+  const headMaterial = new THREE.MeshLambertMaterial({ color: 0xffcc00 });
+  const head = new THREE.Mesh(headGeometry, headMaterial);
+  head.position.y = 1.6;
+
+  const player = new THREE.Group();
+  player.add(body);
+  player.add(head);
+
+  return player;
+}
+
+window.addEventListener('resize', onWindowResize, false);
+
+function onWindowResize() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+const moveSpeed = 0.1;
+const mouseSensitivity = 0.002;
+let moveForward = false;
+let moveBackward = false;
+let moveLeft = false;
+let moveRight = false;
+let moveUp = false;
+let moveDown = false;
+
+let pitchObject = new THREE.Object3D();
+let yawObject = new THREE.Object3D();
+yawObject.position.y = 2;
+yawObject.add(pitchObject);
+pitchObject.add(camera);
+scene.add(yawObject);
+
+document.addEventListener('keydown', onKeyDown);
+document.addEventListener('keyup', onKeyUp);
+
+document.getElementById('moveUpButton').addEventListener('touchstart', () => moveForward = true);
+document.getElementById('moveUpButton').addEventListener('touchend', () => moveForward = false);
+document.getElementById('moveDownButton').addEventListener('touchstart', () => moveBackward = true);
+document.getElementById('moveDownButton').addEventListener('touchend', () => moveBackward = false);
+document.getElementById('moveLeftButton').addEventListener('touchstart', () => moveLeft = true);
+document.getElementById('moveLeftButton').addEventListener('touchend', () => moveLeft = false);
+document.getElementById('moveRightButton').addEventListener('touchstart', () => moveRight = true);
+document.getElementById('moveRightButton').addEventListener('touchend', () => moveRight = false);
+document.getElementById('flyUpButton').addEventListener('touchstart', () => moveUp = true);
+document.getElementById('flyUpButton').addEventListener('touchend', () => moveUp = false);
+document.getElementById('flyDownButton').addEventListener('touchstart', () => moveDown = true);
+document.getElementById('flyDownButton').addEventListener('touchend', () => moveDown = false);
+
+function onKeyDown(event) {
+  switch (event.code) {
+    case 'KeyW': moveForward = true; break;
+    case 'KeyS': moveBackward = true; break;
+    case 'KeyA': moveLeft = true; break;
+    case 'KeyD': moveRight = true; break;
+    case 'Space': moveUp = true; break;
+    case 'ShiftLeft': moveDown = true; break;
+  }
+}
+
+function onKeyUp(event) {
+  switch (event.code) {
+    case 'KeyW': moveForward = false; break;
+    case 'KeyS': moveBackward = false; break;
+    case 'KeyA': moveLeft = false; break;
+    case 'KeyD': moveRight = false; break;
+    case 'Space': moveUp = false; break;
+    case 'ShiftLeft': moveDown = false; break;
+  }
+}
+
+document.getElementById('gameContainer').addEventListener('touchmove', onTouchMove, false);
+
+let lastTouchX, lastTouchY;
+
+function onTouchMove(event) {
+  event.preventDefault();
+  if (event.touches.length === 1) {
+    let touch = event.touches[0];
+    let movementX = lastTouchX ? touch.pageX - lastTouchX : 0;
+    let movementY = lastTouchY ? touch.pageY - lastTouchY : 0;
+    lastTouchX = touch.pageX;
+    lastTouchY = touch.pageY;
+
+    yawObject.rotation.y -= movementX * mouseSensitivity;
+    pitchObject.rotation.x -= movementY * mouseSensitivity;
+    pitchObject.rotation.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitchObject.rotation.x));
+  } else {
+    lastTouchX = null;
+    lastTouchY = null;
+  }
+}
+
+let isPointerLocked = false;
+
+document.getElementById('gameContainer').addEventListener('click', function() {
+  if (!isPointerLocked) {
+    document.getElementById('gameContainer').requestPointerLock();
+  }
+});
+
+document.addEventListener('pointerlockchange', lockChangeAlert, false);
+
+function lockChangeAlert() {
+  if (document.pointerLockElement === document.getElementById('gameContainer')) {
+    isPointerLocked = true;
+    document.getElementById('instructions').style.display = 'none';
+    document.getElementById('crosshair').style.display = 'block';
+  } else {
+    isPointerLocked = false;
+    document.getElementById('instructions').style.display = 'block';
+    document.getElementById('crosshair').style.display = 'none';
+  }
+}
+
+function updateMovement() {
+  const direction = new THREE.Vector3();
+
+  if (moveForward) direction.z -= 1;
+  if (moveBackward) direction.z += 1;
+  if (moveLeft) direction.x -= 1;
+  if (moveRight) direction.x += 1;
+  if (moveUp) direction.y += 1;
+  if (moveDown) direction.y -= 1;
+
+  direction.normalize().multiplyScalar(moveSpeed);
+
+  yawObject.translateX(direction.x);
+  yawObject.translateY(direction.y);
+  yawObject.translateZ(direction.z);
+
+  gun.get(`${roomName}/players`).get(playerId).put({
+    x: yawObject.position.x,
+    y: yawObject.position.y,
+    z: yawObject.position.z,
+    rotationY: yawObject.rotation.y
+  });
+}
+
+// Add an infinite plane for the ground
+const groundColor = 0x4CAF50; // Same color as block number 1
+const planeGeometry = new THREE.PlaneGeometry(10000, 10000);
+const planeMaterial = new THREE.MeshLambertMaterial({ color: groundColor });
+const plane = new THREE.Mesh(planeGeometry, planeMaterial);
+plane.rotation.x = -Math.PI / 2;
+plane.position.y = -0.5; // Position the plane half a block lower
+scene.add(plane);
+
+function animate() {
+  requestAnimationFrame(animate);
+  updateMovement();
+  updateChunks();
+  renderer.render(scene, camera);
+}
+
+document.getElementById('joinButton').addEventListener('click', joinRoom);
+document.getElementById('chatInput').addEventListener('keypress', function(event) {
+  if (event.key === 'Enter') {
+    sendMessage();
+  }
+});
+
+animate();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body></html>
